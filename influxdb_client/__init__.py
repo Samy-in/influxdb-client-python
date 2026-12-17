@@ -479,3 +479,21 @@ __all__ = ['AuthorizationsService', 'BackupService', 'BucketSchemasService', 'Bu
            'XYGeom', 'XYViewProperties', 'AuthorizationsApi', 'BucketsApi', 'DeleteApi', 'InvokableScriptsApi',
            'LabelsApi', 'OrganizationsApi', 'QueryApi', 'TasksApi', 'UsersApi', 'WriteApi', 'WriteOptions',
            'InfluxDBClient', 'InfluxLoggingHandler', 'Point', 'VERSION']
+
+
+# Async classes need the optional 'async' extra, so import them on first use
+# instead of at package import time.
+_ASYNC_EXPORTS = {
+    'InfluxDBClientAsync': 'influxdb_client.client.influxdb_client_async',
+    'QueryApiAsync': 'influxdb_client.client.query_api_async',
+    'WriteApiAsync': 'influxdb_client.client.write_api_async',
+    'DeleteApiAsync': 'influxdb_client.client.delete_api_async',
+}
+
+
+def __getattr__(name):
+    """Lazily expose the async client classes at package level."""
+    if name in _ASYNC_EXPORTS:
+        import importlib
+        return getattr(importlib.import_module(_ASYNC_EXPORTS[name]), name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
